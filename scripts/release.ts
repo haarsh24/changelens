@@ -7,7 +7,7 @@ import { seedSample } from "../apps/worker/src/seed";
 async function main() {
   if (!process.env.DATABASE_URL && !process.env.POSTGRES_URL) {
     console.error(
-      "No database. In Vercel, open the project's Storage tab, add a free Postgres database, connect it to this project, then redeploy.",
+      "No database. In Vercel, open the project's Storage tab, create a free Neon database, connect it to this project (leave Custom Prefix empty), then redeploy.",
     );
     process.exit(1);
   }
