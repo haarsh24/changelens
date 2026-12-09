@@ -29,30 +29,19 @@ Every change has a blast radius, and the usual way to find it is to grep, guess 
 
 ## See it
 
-<table>
-<tr>
-<td width="50%">
-
-**A bundled sample shop.** Changing the signature of `getUser`: three files must change, three more may be affected, and one test covers it.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/impact-dark.png">
-  <img alt="Impact view for getUser in the sample shop" src="docs/screenshots/impact-light.png">
-</picture>
-
-</td>
-<td width="50%">
-
-**A real Java repository.** Editing `Owner` in [spring-petclinic](https://github.com/spring-projects/spring-petclinic) likely affects 10 files, reaches 8 API routes and names 6 tests to run.
+**A real Java repository.** Editing `Owner` in [spring-petclinic](https://github.com/spring-projects/spring-petclinic) likely affects 10 files, reaches 8 API routes and names 6 tests to run. The graph fans out step by step from the change; the panel on the right says what to do about it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/petclinic-impact-dark.png">
-  <img alt="Impact view for the Owner data model in spring-petclinic" src="docs/screenshots/petclinic-impact-light.png">
+  <img alt="Impact view for the Owner data model in spring-petclinic: tests and controllers fan out from Owner, with a High risk rating, eight API routes reached and six tests to run" src="docs/screenshots/petclinic-impact-light.png" width="100%">
 </picture>
 
-</td>
-</tr>
-</table>
+**A bundled sample shop.** Changing the signature of `getUser`: three files must change, three more may be affected, and one test covers it. It is bundled, so it works from a fresh install.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/impact-dark.png">
+  <img alt="Impact view for getUser in the sample shop: a test, an API route and a function must update; pages and a second route are likely affected" src="docs/screenshots/impact-light.png" width="100%">
+</picture>
 
 ## What you get
 
@@ -93,12 +82,10 @@ npm run changelens -- impact packages/analyzer/fixtures/sample-app getUser --typ
 
 ```mermaid
 flowchart LR
-  A["GitHub repository<br/>or pull request"] --> B["Read the files<br/>never run them"]
-  B --> C["Parse<br/>TypeScript compiler API<br/>tree-sitter"]
-  C --> D["Link<br/>imports, calls, routes,<br/>tables, HTTP requests"]
-  D --> E[("Graph<br/>names, paths, lines")]
-  E --> F["Trace outward<br/>from the changed node"]
-  F --> G["Report<br/>Must update, Likely, Check<br/>and the tests to run"]
+  A["<b>GitHub repo</b><br/>or pull request"] --> B["<b>Read</b><br/>never run"]
+  B --> C["<b>Parse and link</b><br/>imports, calls, routes,<br/>tables, requests"]
+  C --> D[("<b>Graph</b><br/>names, paths,<br/>lines")]
+  D --> E["<b>Trace and report</b><br/>Must update, Likely, Check<br/>plus tests to run"]
 ```
 
 1. **Read.** A local clone, or GitHub's archive of the commit. Nothing from the repository is ever executed, installed or imported.
