@@ -1,5 +1,26 @@
 {
   "name": "changelens",
+  "description": "See everything a code change touches. Paste a GitHub repo, pick a change, get the files, API routes, pages and tests it reaches, with file and line evidence. TypeScript, JavaScript, Python and Java.",
+  "homepage": "https://changelens.kumarharsh.in/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/haarsh24/changelens.git"
+  },
+  "author": {
+    "name": "Harsh",
+    "url": "https://kumarharsh.in/"
+  },
+  "keywords": [
+    "change-impact-analysis",
+    "dependency-graph",
+    "static-analysis",
+    "code-review",
+    "typescript",
+    "python",
+    "java",
+    "tree-sitter",
+    "nextjs"
+  ],
   "private": true,
   "type": "module",
   "workspaces": [
