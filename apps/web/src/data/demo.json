@@ -1,0 +1,716 @@
+{
+  "nodes": [
+    {
+      "id": "model:User",
+      "kind": "model",
+      "file": "prisma/schema.prisma",
+      "line": 1,
+      "label": "User table",
+      "wide": [
+        90,
+        100
+      ],
+      "narrow": [
+        60,
+        34
+      ]
+    },
+    {
+      "id": "sym:src/lib/db.ts#prisma",
+      "kind": "constant",
+      "file": "src/lib/db.ts",
+      "line": 3,
+      "label": "prisma",
+      "wide": [
+        90,
+        220
+      ],
+      "narrow": [
+        180,
+        34
+      ]
+    },
+    {
+      "id": "model:Order",
+      "kind": "model",
+      "file": "prisma/schema.prisma",
+      "line": 8,
+      "label": "Order table",
+      "wide": [
+        90,
+        340
+      ],
+      "narrow": [
+        300,
+        34
+      ]
+    },
+    {
+      "id": "sym:src/lib/users.ts#displayName",
+      "kind": "function",
+      "file": "src/lib/users.ts",
+      "line": 13,
+      "label": "displayName",
+      "wide": [
+        295,
+        50
+      ],
+      "narrow": [
+        96,
+        128
+      ]
+    },
+    {
+      "id": "sym:src/lib/users.ts#getUser",
+      "kind": "function",
+      "file": "src/lib/users.ts",
+      "line": 9,
+      "label": "getUser",
+      "wide": [
+        295,
+        200
+      ],
+      "narrow": [
+        248,
+        128
+      ]
+    },
+    {
+      "id": "file:tests/users.test.ts",
+      "kind": "test",
+      "file": "tests/users.test.ts",
+      "line": 1,
+      "label": "users.test.ts",
+      "wide": [
+        500,
+        50
+      ],
+      "narrow": [
+        60,
+        234
+      ]
+    },
+    {
+      "id": "sym:src/components/Avatar.tsx#Avatar",
+      "kind": "function",
+      "file": "src/components/Avatar.tsx",
+      "line": 1,
+      "label": "Avatar",
+      "wide": [
+        500,
+        128
+      ],
+      "narrow": [
+        60,
+        336
+      ]
+    },
+    {
+      "id": "route:GET /api/profile",
+      "kind": "route",
+      "file": "src/app/api/profile/route.ts",
+      "line": 3,
+      "label": "GET /api/profile",
+      "wide": [
+        500,
+        220
+      ],
+      "narrow": [
+        180,
+        234
+      ]
+    },
+    {
+      "id": "sym:src/lib/orders.ts#listOrders",
+      "kind": "function",
+      "file": "src/lib/orders.ts",
+      "line": 4,
+      "label": "listOrders",
+      "wide": [
+        500,
+        340
+      ],
+      "narrow": [
+        300,
+        234
+      ]
+    },
+    {
+      "id": "page:/profile",
+      "kind": "page",
+      "file": "src/app/profile/page.tsx",
+      "line": 3,
+      "label": "/profile",
+      "wide": [
+        705,
+        174
+      ],
+      "narrow": [
+        180,
+        336
+      ]
+    },
+    {
+      "id": "route:GET /api/orders",
+      "kind": "route",
+      "file": "src/app/api/orders/route.ts",
+      "line": 3,
+      "label": "GET /api/orders",
+      "wide": [
+        705,
+        340
+      ],
+      "narrow": [
+        300,
+        336
+      ]
+    },
+    {
+      "id": "page:/orders",
+      "kind": "page",
+      "file": "src/app/orders/page.tsx",
+      "line": 1,
+      "label": "/orders",
+      "wide": [
+        910,
+        340
+      ],
+      "narrow": [
+        300,
+        430
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "route:GET /api/orders",
+      "to": "sym:src/lib/orders.ts#listOrders",
+      "kind": "calls",
+      "file": "src/app/api/orders/route.ts",
+      "line": 4
+    },
+    {
+      "from": "route:GET /api/profile",
+      "to": "sym:src/lib/users.ts#getUser",
+      "kind": "calls",
+      "file": "src/app/api/profile/route.ts",
+      "line": 4
+    },
+    {
+      "from": "page:/profile",
+      "to": "sym:src/components/Avatar.tsx#Avatar",
+      "kind": "calls",
+      "file": "src/app/profile/page.tsx",
+      "line": 5
+    },
+    {
+      "from": "sym:src/lib/orders.ts#listOrders",
+      "to": "sym:src/lib/users.ts#getUser",
+      "kind": "calls",
+      "file": "src/lib/orders.ts",
+      "line": 5
+    },
+    {
+      "from": "sym:src/lib/orders.ts#listOrders",
+      "to": "model:Order",
+      "kind": "reads",
+      "file": "src/lib/orders.ts",
+      "line": 6
+    },
+    {
+      "from": "sym:src/lib/orders.ts#listOrders",
+      "to": "sym:src/lib/db.ts#prisma",
+      "kind": "references",
+      "file": "src/lib/orders.ts",
+      "line": 6
+    },
+    {
+      "from": "sym:src/lib/users.ts#getUser",
+      "to": "model:User",
+      "kind": "reads",
+      "file": "src/lib/users.ts",
+      "line": 10
+    },
+    {
+      "from": "sym:src/lib/users.ts#getUser",
+      "to": "sym:src/lib/db.ts#prisma",
+      "kind": "references",
+      "file": "src/lib/users.ts",
+      "line": 10
+    },
+    {
+      "from": "file:tests/users.test.ts",
+      "to": "sym:src/lib/users.ts#getUser",
+      "kind": "tests",
+      "file": "tests/users.test.ts",
+      "line": 6
+    },
+    {
+      "from": "file:tests/users.test.ts",
+      "to": "sym:src/lib/users.ts#displayName",
+      "kind": "tests",
+      "file": "tests/users.test.ts",
+      "line": 9
+    },
+    {
+      "from": "page:/orders",
+      "to": "route:GET /api/orders",
+      "kind": "requests",
+      "file": "src/app/orders/page.tsx",
+      "line": 2
+    },
+    {
+      "from": "page:/profile",
+      "to": "route:GET /api/profile",
+      "kind": "requests",
+      "file": "src/app/profile/page.tsx",
+      "line": 4
+    }
+  ],
+  "ripples": {
+    "model:User": {
+      "changeType": "signature",
+      "verdict": "Changing the signature of `User` requires changes in 1 file. 6 more may be affected.",
+      "mustFiles": 1,
+      "routes": 2,
+      "pages": 2,
+      "affected": {
+        "sym:src/lib/users.ts#getUser": {
+          "tier": "must_update",
+          "steps": 1,
+          "why": {
+            "from": "sym:src/lib/users.ts#getUser",
+            "to": "model:User",
+            "kind": "reads",
+            "file": "src/lib/users.ts",
+            "line": 10
+          }
+        },
+        "file:tests/users.test.ts": {
+          "tier": "likely",
+          "steps": 2,
+          "why": {
+            "from": "file:tests/users.test.ts",
+            "to": "sym:src/lib/users.ts#getUser",
+            "kind": "tests",
+            "file": "tests/users.test.ts",
+            "line": 6
+          }
+        },
+        "route:GET /api/profile": {
+          "tier": "likely",
+          "steps": 2,
+          "why": {
+            "from": "route:GET /api/profile",
+            "to": "sym:src/lib/users.ts#getUser",
+            "kind": "calls",
+            "file": "src/app/api/profile/route.ts",
+            "line": 4
+          }
+        },
+        "sym:src/lib/orders.ts#listOrders": {
+          "tier": "likely",
+          "steps": 2,
+          "why": {
+            "from": "sym:src/lib/orders.ts#listOrders",
+            "to": "sym:src/lib/users.ts#getUser",
+            "kind": "calls",
+            "file": "src/lib/orders.ts",
+            "line": 5
+          }
+        },
+        "page:/profile": {
+          "tier": "check",
+          "steps": 3,
+          "why": {
+            "from": "page:/profile",
+            "to": "route:GET /api/profile",
+            "kind": "requests",
+            "file": "src/app/profile/page.tsx",
+            "line": 4
+          }
+        },
+        "route:GET /api/orders": {
+          "tier": "check",
+          "steps": 3,
+          "why": {
+            "from": "route:GET /api/orders",
+            "to": "sym:src/lib/orders.ts#listOrders",
+            "kind": "calls",
+            "file": "src/app/api/orders/route.ts",
+            "line": 4
+          }
+        },
+        "page:/orders": {
+          "tier": "check",
+          "steps": 4,
+          "why": {
+            "from": "page:/orders",
+            "to": "route:GET /api/orders",
+            "kind": "requests",
+            "file": "src/app/orders/page.tsx",
+            "line": 2
+          }
+        }
+      }
+    },
+    "sym:src/lib/db.ts#prisma": {
+      "changeType": "signature",
+      "verdict": "Changing the signature of `prisma` requires changes in 2 files. 5 more may be affected.",
+      "mustFiles": 2,
+      "routes": 2,
+      "pages": 2,
+      "affected": {
+        "sym:src/lib/orders.ts#listOrders": {
+          "tier": "must_update",
+          "steps": 1,
+          "why": {
+            "from": "sym:src/lib/orders.ts#listOrders",
+            "to": "sym:src/lib/db.ts#prisma",
+            "kind": "references",
+            "file": "src/lib/orders.ts",
+            "line": 6
+          }
+        },
+        "sym:src/lib/users.ts#getUser": {
+          "tier": "must_update",
+          "steps": 1,
+          "why": {
+            "from": "sym:src/lib/users.ts#getUser",
+            "to": "sym:src/lib/db.ts#prisma",
+            "kind": "references",
+            "file": "src/lib/users.ts",
+            "line": 10
+          }
+        },
+        "file:tests/users.test.ts": {
+          "tier": "likely",
+          "steps": 2,
+          "why": {
+            "from": "file:tests/users.test.ts",
+            "to": "sym:src/lib/users.ts#getUser",
+            "kind": "tests",
+            "file": "tests/users.test.ts",
+            "line": 6
+          }
+        },
+        "route:GET /api/orders": {
+          "tier": "likely",
+          "steps": 2,
+          "why": {
+            "from": "route:GET /api/orders",
+            "to": "sym:src/lib/orders.ts#listOrders",
+            "kind": "calls",
+            "file": "src/app/api/orders/route.ts",
+            "line": 4
+          }
+        },
+        "route:GET /api/profile": {
+          "tier": "likely",
+          "steps": 2,
+          "why": {
+            "from": "route:GET /api/profile",
+            "to": "sym:src/lib/users.ts#getUser",
+            "kind": "calls",
+            "file": "src/app/api/profile/route.ts",
+            "line": 4
+          }
+        },
+        "page:/orders": {
+          "tier": "check",
+          "steps": 3,
+          "why": {
+            "from": "page:/orders",
+            "to": "route:GET /api/orders",
+            "kind": "requests",
+            "file": "src/app/orders/page.tsx",
+            "line": 2
+          }
+        },
+        "page:/profile": {
+          "tier": "check",
+          "steps": 3,
+          "why": {
+            "from": "page:/profile",
+            "to": "route:GET /api/profile",
+            "kind": "requests",
+            "file": "src/app/profile/page.tsx",
+            "line": 4
+          }
+        }
+      }
+    },
+    "model:Order": {
+      "changeType": "signature",
+      "verdict": "Changing the signature of `Order` requires changes in 1 file. 2 more may be affected.",
+      "mustFiles": 1,
+      "routes": 1,
+      "pages": 1,
+      "affected": {
+        "sym:src/lib/orders.ts#listOrders": {
+          "tier": "must_update",
+          "steps": 1,
+          "why": {
+            "from": "sym:src/lib/orders.ts#listOrders",
+            "to": "model:Order",
+            "kind": "reads",
+            "file": "src/lib/orders.ts",
+            "line": 6
+          }
+        },
+        "route:GET /api/orders": {
+          "tier": "likely",
+          "steps": 2,
+          "why": {
+            "from": "route:GET /api/orders",
+            "to": "sym:src/lib/orders.ts#listOrders",
+            "kind": "calls",
+            "file": "src/app/api/orders/route.ts",
+            "line": 4
+          }
+        },
+        "page:/orders": {
+          "tier": "check",
+          "steps": 3,
+          "why": {
+            "from": "page:/orders",
+            "to": "route:GET /api/orders",
+            "kind": "requests",
+            "file": "src/app/orders/page.tsx",
+            "line": 2
+          }
+        }
+      }
+    },
+    "sym:src/lib/users.ts#displayName": {
+      "changeType": "signature",
+      "verdict": "Changing the signature of `displayName` requires changes in 1 file.",
+      "mustFiles": 1,
+      "routes": 0,
+      "pages": 0,
+      "affected": {
+        "file:tests/users.test.ts": {
+          "tier": "must_update",
+          "steps": 1,
+          "why": {
+            "from": "file:tests/users.test.ts",
+            "to": "sym:src/lib/users.ts#displayName",
+            "kind": "tests",
+            "file": "tests/users.test.ts",
+            "line": 9
+          }
+        }
+      }
+    },
+    "sym:src/lib/users.ts#getUser": {
+      "changeType": "signature",
+      "verdict": "Changing the signature of `getUser` requires changes in 3 files. 3 more may be affected.",
+      "mustFiles": 3,
+      "routes": 2,
+      "pages": 2,
+      "affected": {
+        "file:tests/users.test.ts": {
+          "tier": "must_update",
+          "steps": 1,
+          "why": {
+            "from": "file:tests/users.test.ts",
+            "to": "sym:src/lib/users.ts#getUser",
+            "kind": "tests",
+            "file": "tests/users.test.ts",
+            "line": 6
+          }
+        },
+        "route:GET /api/profile": {
+          "tier": "must_update",
+          "steps": 1,
+          "why": {
+            "from": "route:GET /api/profile",
+            "to": "sym:src/lib/users.ts#getUser",
+            "kind": "calls",
+            "file": "src/app/api/profile/route.ts",
+            "line": 4
+          }
+        },
+        "sym:src/lib/orders.ts#listOrders": {
+          "tier": "must_update",
+          "steps": 1,
+          "why": {
+            "from": "sym:src/lib/orders.ts#listOrders",
+            "to": "sym:src/lib/users.ts#getUser",
+            "kind": "calls",
+            "file": "src/lib/orders.ts",
+            "line": 5
+          }
+        },
+        "page:/profile": {
+          "tier": "likely",
+          "steps": 2,
+          "why": {
+            "from": "page:/profile",
+            "to": "route:GET /api/profile",
+            "kind": "requests",
+            "file": "src/app/profile/page.tsx",
+            "line": 4
+          }
+        },
+        "route:GET /api/orders": {
+          "tier": "likely",
+          "steps": 2,
+          "why": {
+            "from": "route:GET /api/orders",
+            "to": "sym:src/lib/orders.ts#listOrders",
+            "kind": "calls",
+            "file": "src/app/api/orders/route.ts",
+            "line": 4
+          }
+        },
+        "page:/orders": {
+          "tier": "check",
+          "steps": 3,
+          "why": {
+            "from": "page:/orders",
+            "to": "route:GET /api/orders",
+            "kind": "requests",
+            "file": "src/app/orders/page.tsx",
+            "line": 2
+          }
+        }
+      }
+    },
+    "file:tests/users.test.ts": {
+      "changeType": "logic",
+      "verdict": "No dependents found for `users.test.ts`. Dynamic use may not be visible.",
+      "mustFiles": 0,
+      "routes": 0,
+      "pages": 0,
+      "affected": {}
+    },
+    "sym:src/components/Avatar.tsx#Avatar": {
+      "changeType": "signature",
+      "verdict": "Changing the signature of `Avatar` requires changes in 1 file.",
+      "mustFiles": 1,
+      "routes": 0,
+      "pages": 1,
+      "affected": {
+        "page:/profile": {
+          "tier": "must_update",
+          "steps": 1,
+          "why": {
+            "from": "page:/profile",
+            "to": "sym:src/components/Avatar.tsx#Avatar",
+            "kind": "calls",
+            "file": "src/app/profile/page.tsx",
+            "line": 5
+          }
+        }
+      }
+    },
+    "route:GET /api/profile": {
+      "changeType": "signature",
+      "verdict": "Changing the signature of `GET /api/profile` likely affects 1 file.",
+      "mustFiles": 0,
+      "routes": 0,
+      "pages": 1,
+      "affected": {
+        "page:/profile": {
+          "tier": "likely",
+          "steps": 1,
+          "why": {
+            "from": "page:/profile",
+            "to": "route:GET /api/profile",
+            "kind": "requests",
+            "file": "src/app/profile/page.tsx",
+            "line": 4
+          }
+        }
+      }
+    },
+    "sym:src/lib/orders.ts#listOrders": {
+      "changeType": "signature",
+      "verdict": "Changing the signature of `listOrders` requires changes in 1 file. 1 more may be affected.",
+      "mustFiles": 1,
+      "routes": 1,
+      "pages": 1,
+      "affected": {
+        "route:GET /api/orders": {
+          "tier": "must_update",
+          "steps": 1,
+          "why": {
+            "from": "route:GET /api/orders",
+            "to": "sym:src/lib/orders.ts#listOrders",
+            "kind": "calls",
+            "file": "src/app/api/orders/route.ts",
+            "line": 4
+          }
+        },
+        "page:/orders": {
+          "tier": "likely",
+          "steps": 2,
+          "why": {
+            "from": "page:/orders",
+            "to": "route:GET /api/orders",
+            "kind": "requests",
+            "file": "src/app/orders/page.tsx",
+            "line": 2
+          }
+        }
+      }
+    },
+    "page:/profile": {
+      "changeType": "signature",
+      "verdict": "No dependents found for `/profile`. Dynamic use may not be visible.",
+      "mustFiles": 0,
+      "routes": 0,
+      "pages": 0,
+      "affected": {}
+    },
+    "route:GET /api/orders": {
+      "changeType": "signature",
+      "verdict": "Changing the signature of `GET /api/orders` likely affects 1 file.",
+      "mustFiles": 0,
+      "routes": 0,
+      "pages": 1,
+      "affected": {
+        "page:/orders": {
+          "tier": "likely",
+          "steps": 1,
+          "why": {
+            "from": "page:/orders",
+            "to": "route:GET /api/orders",
+            "kind": "requests",
+            "file": "src/app/orders/page.tsx",
+            "line": 2
+          }
+        }
+      }
+    },
+    "page:/orders": {
+      "changeType": "signature",
+      "verdict": "No dependents found for `/orders`. Dynamic use may not be visible.",
+      "mustFiles": 0,
+      "routes": 0,
+      "pages": 0,
+      "affected": {}
+    }
+  },
+  "proof": {
+    "name": "listOrders",
+    "why": "calls getUser",
+    "file": "src/lib/orders.ts",
+    "line": 5,
+    "code": [
+      {
+        "n": 4,
+        "text": "export async function listOrders(userId: string) {"
+      },
+      {
+        "n": 5,
+        "text": "  const user = await getUser(userId);"
+      },
+      {
+        "n": 6,
+        "text": "  return prisma.order.findMany({ where: { userId: user?.id } });"
+      }
+    ]
+  }
+}

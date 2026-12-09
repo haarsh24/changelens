@@ -1,0 +1,13 @@
+model User {
+  id     String  @id
+  email  String
+  name   String
+  orders Order[]
+}
+
+model Order {
+  id     String @id
+  total  Int
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+}

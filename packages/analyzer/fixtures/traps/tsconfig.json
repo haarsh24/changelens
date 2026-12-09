@@ -1,0 +1,4 @@
+{
+  // comments are legal in tsconfig
+  "compilerOptions": { "paths": { "~/*": ["./src/*"] } },
+}

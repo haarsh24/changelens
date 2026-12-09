@@ -1,0 +1,24 @@
+{
+  "name": "@changelens/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./github": "./src/github.ts",
+    "./jobs": "./src/jobs.ts",
+    "./archive": "./src/archive.ts"
+  },
+  "scripts": {
+    "start": "tsx src/main.ts"
+  },
+  "dependencies": {
+    "@changelens/analyzer": "*",
+    "@changelens/db": "*",
+    "@changelens/shared": "*",
+    "tar-stream": "^3.3.0",
+    "tsx": "^4.23.15"
+  },
+  "devDependencies": {
+    "@types/tar-stream": "^3.1.5"
+  }
+}

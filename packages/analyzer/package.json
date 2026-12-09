@@ -1,0 +1,19 @@
+{
+  "name": "@changelens/analyzer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./impact": "./src/impact.ts",
+    "./diff": "./src/diff.ts",
+    "./overview": "./src/overview.ts",
+    "./view": "./src/view.ts"
+  },
+  "dependencies": {
+    "@changelens/shared": "*",
+    "tree-sitter-python": "^0.25.0",
+    "typescript": "^6.0.3",
+    "web-tree-sitter": "^0.27.2"
+  }
+}
