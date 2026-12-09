@@ -10,6 +10,7 @@ Paste a GitHub repository, pick the thing you plan to change, and see every file
 [![Reads](https://img.shields.io/badge/reads-TypeScript%20%7C%20JavaScript%20%7C%20Python%20%7C%20Java-111?style=flat-square)](#what-it-understands)
 [![Node](https://img.shields.io/badge/node-%E2%89%A522.12-339933?style=flat-square)](#run-it-locally)
 [![Free to run](https://img.shields.io/badge/runs-free%20%26%20local--first-111?style=flat-square)](#your-data-stays-with-you)
+[![MIT license](https://img.shields.io/badge/license-MIT-111?style=flat-square)](LICENSE)
 
 **[Try the live demo](https://changelens.kumarharsh.in/)** · [Run it locally](#run-it-locally) · [How it works](#how-it-works) · [Your data](#your-data-stays-with-you)
 
@@ -223,6 +224,8 @@ docs/spec.md       what this was built from
 ## About
 
 ChangeLens is free to run on your own computer or on free tiers. It answers one question: *if I change this, what else do I have to touch?*
+
+Released under the [MIT license](LICENSE).
 
 <div align="center">
 

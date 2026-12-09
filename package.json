@@ -10,6 +10,7 @@
     "name": "Harsh",
     "url": "https://kumarharsh.in/"
   },
+  "license": "MIT",
   "keywords": [
     "change-impact-analysis",
     "dependency-graph",
