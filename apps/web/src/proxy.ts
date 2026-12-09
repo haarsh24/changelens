@@ -12,9 +12,18 @@ export async function proxy(request: NextRequest) {
       ? NextResponse.json({ error: message }, { status })
       : new NextResponse(message, { status, headers: { "content-type": "text/plain; charset=utf-8" } });
 
+  // Where nothing is locked there is nothing to unlock, so /lock goes straight to the landing page.
+  const proceed = () => {
+    if (path !== "/lock") return NextResponse.next();
+    const home = request.nextUrl.clone();
+    home.pathname = "/";
+    home.search = "";
+    return NextResponse.redirect(home);
+  };
+
   switch (accessMode()) {
     case "this-computer":
-      return hostAllowed(request.headers.get("host")) ? NextResponse.next() : refuse(403, "ChangeLens answers only on this computer (localhost).");
+      return hostAllowed(request.headers.get("host")) ? proceed() : refuse(403, "ChangeLens answers only on this computer (localhost).");
     case "unconfigured":
       return refuse(
         503,
@@ -31,7 +40,7 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(lock);
     }
     default:
-      return NextResponse.next();
+      return proceed();
   }
 }
 

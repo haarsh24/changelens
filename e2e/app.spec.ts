@@ -50,6 +50,12 @@ test("every page credits the maker, and the link opens their site safely", async
   await noSidewaysScroll(page);
 });
 
+test("there is no lock page on a server nobody has locked: it goes to the landing page", async ({ page }) => {
+  await page.goto("/lock");
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("heading", { name: "Change one line. See everything it touches." })).toBeVisible();
+});
+
 test("the homepage explains itself on the first screen", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/");
