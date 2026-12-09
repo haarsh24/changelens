@@ -143,3 +143,11 @@ export const reports = pgTable(
   },
   (t) => [index("reports_analysis").on(t.analysisId)],
 );
+
+/** Which hosts this server has contacted, and how often. Hosts only: never a path, a body or a name. */
+export const egress = pgTable("egress", {
+  host: text("host").primaryKey(),
+  requests: integer("requests").notNull().default(0),
+  blocked: integer("blocked").notNull().default(0),
+  lastAt: timestamp("last_at", { withTimezone: true }).notNull().defaultNow(),
+});

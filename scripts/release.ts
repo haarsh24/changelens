@@ -5,10 +5,20 @@ import { migrateDb } from "@changelens/db/migrate";
 import { seedSample } from "../apps/worker/src/seed";
 
 async function main() {
+  // Everything this server needs before it may hold anyone's data, listed together.
+  const missing: string[] = [];
   if (!process.env.DATABASE_URL && !process.env.POSTGRES_URL) {
-    console.error(
-      "No database. In Vercel, open the project's Storage tab, create a free Neon database, connect it to this project (leave Custom Prefix empty), then redeploy.",
+    missing.push(
+      "No database. In Vercel, open the project's Storage tab, create a free Neon database, connect it to this project (leave Custom Prefix empty).",
     );
+  }
+  if (!process.env.ACCESS_PASSWORD && process.env.ALLOW_OPEN_INSTANCE !== "1") {
+    missing.push(
+      "No ACCESS_PASSWORD. Add it under Settings, Environment Variables, so that only people you give the password to can open this server. (ALLOW_OPEN_INSTANCE=1 makes it public instead: use that only for public repositories.)",
+    );
+  }
+  if (missing.length) {
+    console.error(`Not ready to build:\n${missing.map((line, i) => `  ${i + 1}. ${line}`).join("\n")}\nThen redeploy.`);
     process.exit(1);
   }
   // Table changes go over a direct connection when the host offers one.

@@ -41,6 +41,8 @@ export function route<P = Record<string, string>>(handler: (request: Request, pa
       if (name === "UserError" || name === "InvalidRepoUrl") {
         return NextResponse.json({ error: (error as Error).message }, { status: 400 });
       }
+      // Only a misconfigured address can cause this, so the operator is told which one.
+      if (name === "EgressBlocked") return NextResponse.json({ error: (error as Error).message }, { status: 502 });
       console.error(error);
       return NextResponse.json({ error: "Something went wrong on our side. Try again." }, { status: 500 });
     }

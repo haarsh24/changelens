@@ -22,6 +22,40 @@ const TABS = [
 
 type Tab = (typeof TABS)[number]["id"];
 
+/** A repository over the size limit cannot be fixed by trying again: the person has to say which part they work on. */
+function SubfolderForm({ repo, busy, onChoose }: { repo: string; busy: boolean; onChoose: (subfolder: string) => void }) {
+  const [subfolder, setSubfolder] = useState("");
+  return (
+    <form
+      className="w-full max-w-sm space-y-2 text-left"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (subfolder.trim()) onChoose(subfolder.trim());
+      }}
+    >
+      <label htmlFor="subfolder" className="block text-sm font-semibold">
+        Which part of {repo} do you work on?
+      </label>
+      <div className="flex gap-2">
+        <input
+          id="subfolder"
+          className="field min-w-0 flex-1 font-mono text-sm"
+          placeholder="services/api"
+          value={subfolder}
+          onChange={(event) => setSubfolder(event.target.value)}
+          autoComplete="off"
+          spellCheck={false}
+          autoFocus
+        />
+        <button className="btn btn-primary" disabled={busy || !subfolder.trim()}>
+          {busy ? "Starting…" : "Analyse it"}
+        </button>
+      </div>
+      <p className="text-xs text-muted">A folder inside the repository, such as one module or one service.</p>
+    </form>
+  );
+}
+
 function SearchDialog({ analysisId, onPick }: { analysisId: string; onPick: (node: NodeSummary) => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
@@ -147,22 +181,34 @@ export function Workspace({ id }: { id: string }) {
   } else if (!data || data.status === "duplicate") {
     body = <Loading />;
   } else if (data.status === "failed") {
+    const tooLarge = /subfolder/i.test(data.error ?? "");
     body = (
       <Message
         title="Analysis failed"
         action={
-          <div className="flex flex-wrap justify-center gap-2">
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={again.busy}
-              onClick={() => again.analyse({ url: `${data.repo.owner}/${data.repo.name}`, ref: data.ref ?? undefined, subfolder: data.subfolder || undefined })}
-            >
-              Try again
-            </button>
-            <Link href="/" className="btn">
-              Analyse another repository
-            </Link>
+          <div className="flex w-full flex-col items-center gap-4">
+            {tooLarge && (
+              <SubfolderForm
+                repo={data.repo.label}
+                busy={again.busy}
+                onChoose={(subfolder) => again.analyse({ url: `${data.repo.owner}/${data.repo.name}`, ref: data.ref ?? undefined, subfolder })}
+              />
+            )}
+            <div className="flex flex-wrap justify-center gap-2">
+              {!tooLarge && (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={again.busy}
+                  onClick={() => again.analyse({ url: `${data.repo.owner}/${data.repo.name}`, ref: data.ref ?? undefined, subfolder: data.subfolder || undefined })}
+                >
+                  Try again
+                </button>
+              )}
+              <Link href="/" className="btn">
+                Analyse another repository
+              </Link>
+            </div>
           </div>
         }
       >
@@ -199,7 +245,7 @@ export function Workspace({ id }: { id: string }) {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col lg:h-dvh">
+    <div className="flex min-h-[calc(100dvh-var(--footer-h))] flex-col lg:h-[calc(100dvh-var(--footer-h))]">
       {header}
       {again.error && (
         <div className="border-b px-4 py-2">

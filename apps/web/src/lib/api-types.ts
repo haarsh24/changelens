@@ -63,11 +63,31 @@ export interface ReportInfo {
   repo: RepoInfo;
 }
 
+export type AccessMode = "this-computer" | "password" | "open";
+
 export interface Config {
   ai: boolean;
   github: boolean;
   user: string | null;
   installUrl: string | null;
+  access: AccessMode;
+}
+
+/** Where the data is, who can reach it and where it can go. Shown on the Privacy page. */
+export interface Privacy {
+  access: AccessMode;
+  storage: {
+    kind: "embedded" | "this-computer" | "elsewhere";
+    where: string;
+    bytes: number;
+    counts: { repos: number; analyses: number; nodes: number; edges: number; reports: number };
+  };
+  outbound: {
+    allowed: { host: string; why: string }[];
+    ai: boolean;
+    observed: { host: string; requests: number; blocked: number; lastAt: string }[];
+  };
+  canErase: boolean;
 }
 
 export interface RepoListItem {

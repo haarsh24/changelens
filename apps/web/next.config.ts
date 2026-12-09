@@ -24,6 +24,7 @@ const analyzer = [
   "../../node_modules/typescript/lib/lib*.d.ts",
   "../../node_modules/web-tree-sitter/*.wasm",
   "../../node_modules/tree-sitter-python/tree-sitter-python.wasm",
+  "../../node_modules/tree-sitter-java/tree-sitter-java.wasm",
 ];
 
 const config: NextConfig = {

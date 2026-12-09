@@ -1,12 +1,16 @@
 import { plural, type AnalysisResult, type Graph, type Overview } from "@changelens/shared";
 import { indexGraph, summarize } from "./impact";
 
-/** Groups of files that depend on each other in a loop (Tarjan, iterative). */
+/**
+ * Groups of files that depend on each other in a loop (Tarjan, iterative).
+ * Only certain dependencies count. A guess is useful for impact ("check this one"), but a guess in a loop
+ * would join separate loops into one large one that is not really there.
+ */
 export function findCycles(graph: Graph): string[][] {
   const nodes = new Map(graph.nodes.map((n) => [n.id, n]));
   const next = new Map<string, Set<string>>();
   for (const edge of graph.edges) {
-    if (edge.typeOnly || !["imports", "calls", "references", "extends"].includes(edge.kind)) continue;
+    if (edge.typeOnly || edge.confidence !== "certain" || !["imports", "calls", "references", "extends"].includes(edge.kind)) continue;
     const from = nodes.get(edge.from)?.path;
     const to = nodes.get(edge.to)?.path;
     if (!from || !to || from === to) continue;
@@ -77,7 +81,7 @@ export function buildOverview(result: AnalysisResult): Overview {
 
   let summary: string;
   if (!stats.files) {
-    summary = "No TypeScript, JavaScript or Python files were found, so nothing was analysed.";
+    summary = "No TypeScript, JavaScript, Python or Java files were found, so nothing was analysed.";
   } else {
     const parts = [plural(stats.files, "file"), plural(stats.symbols, "symbol")];
     if (stats.routes) parts.push(plural(stats.routes, "API route"));

@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@changelens/shared": "*",
+    "tree-sitter-java": "0.23.5",
     "tree-sitter-python": "^0.25.0",
     "typescript": "^6.0.3",
     "web-tree-sitter": "^0.27.2"

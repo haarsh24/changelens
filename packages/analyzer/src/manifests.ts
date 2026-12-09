@@ -108,5 +108,21 @@ export function readVersions(manifests: Map<string, string>): Map<string, string
       }
     }
   }
+  const maven = (group: string, version: string | undefined) => {
+    // A version that comes from a property or a parent cannot be read from this file alone.
+    if (group && version && !version.includes("$")) versions.set(`maven:${group}`, version);
+  };
+  for (const [path, text] of manifests) {
+    const name = posix.basename(path);
+    if (name === "pom.xml") {
+      for (const block of text.matchAll(/<dependency>([\s\S]*?)<\/dependency>/g)) {
+        const tag = (t: string) => new RegExp(`<${t}>\\s*([^<]+?)\\s*</${t}>`).exec(block[1])?.[1];
+        maven(tag("groupId") ?? "", tag("version"));
+      }
+    }
+    if (/^build\.gradle(\.kts)?$/.test(name)) {
+      for (const match of text.matchAll(/["']([\w.-]+):([\w.-]+):([^"':$]+)["']/g)) maven(match[1], match[3]);
+    }
+  }
   return versions;
 }

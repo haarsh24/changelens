@@ -2,13 +2,16 @@ import { Ripple } from "@/components/home/Ripple";
 import { RepoForm } from "@/components/RepoForm";
 import { SiteHeader } from "@/components/SiteHeader";
 import demo from "@/data/demo.json";
+import Link from "next/link";
 import { aiConfigured } from "@/server/ai";
+import { accessMode } from "@/server/boundary";
 
 // Whether AI is on is a setting of the running server, not of the build.
 export const dynamic = "force-dynamic";
 
 export default function Home() {
   const ai = aiConfigured();
+  const mine = accessMode() === "this-computer";
   const ways = [
     { title: "Pick it", text: "Choose a function, file, route or table, and say what you will do to it." },
     { title: "Paste a pull request", text: "See what it reaches, and which affected files it left alone." },
@@ -80,10 +83,17 @@ export default function Home() {
 
         <section className="border-t">
           <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
-            <h2 className="text-2xl font-semibold tracking-tight">We store the map, not your code</h2>
+            <h2 className="text-2xl font-semibold tracking-tight">
+              {mine ? "Your data never leaves this computer" : "Your data stays on this server"}
+            </h2>
             <p className="mt-3 max-w-2xl text-muted">
-              ChangeLens reads your code without running it, keeps names, paths, line numbers and links, then deletes the copy.
-              Snippets are fetched from GitHub when you open them, with secrets masked.
+              ChangeLens reads your code without running it and keeps names, paths, line numbers and links in a database{" "}
+              {mine ? "on this computer" : "that you run"}, never the code itself. The only site it can contact is GitHub, to read
+              what you ask for{ai ? ", and the AI service when you press an AI button" : ""}.{" "}
+              <Link href="/privacy" className="link">
+                See exactly what is stored and contacted
+              </Link>
+              .
             </p>
           </div>
         </section>

@@ -2,6 +2,7 @@
 
 /* Tokens. Light by default, dark when the system asks, either can be forced with data-theme. */
 :root {
+  --footer-h: 2.25rem;
   color-scheme: light;
   --bg: #fafaf7;
   --surface: #ffffff;

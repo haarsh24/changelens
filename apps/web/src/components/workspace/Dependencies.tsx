@@ -6,7 +6,7 @@ import { EDGE_LABEL, plural, type EdgeKind, type GraphView, type ViewNode } from
 import type { NodeDetails, NodeLink } from "@/lib/api-types";
 import { useApi } from "@/lib/client";
 import { CARD, Flow, type CardNode } from "../graph/Flow";
-import { ErrorLine, KIND_LABEL, Loading, Message } from "../ui";
+import { ErrorLine, KIND_LABEL, Loading, Message, shortPath } from "../ui";
 
 const LINK_GROUPS: { id: string; label: string; kinds: EdgeKind[] }[] = [
   { id: "imports", label: "Imports", kinds: ["imports"] },
@@ -381,9 +381,9 @@ export function Dependencies({
                       <td className="max-w-0 py-1.5 pr-2">
                         <button type="button" className="block w-full text-left" onClick={() => setSelected(node.id)}>
                           <span className="block truncate font-mono text-[13px]">{node.label}</span>
-                          <span className="block truncate text-[11px] text-muted">
+                          <span className="block truncate text-[11px] text-muted" title={node.path || undefined}>
                             {caption(node)}
-                            {node.path ? ` · ${node.path}` : ""}
+                            {node.path ? ` · ${shortPath(node.path)}` : ""}
                           </span>
                         </button>
                       </td>

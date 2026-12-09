@@ -3,7 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import type { NodeSummary } from "@changelens/shared";
 import { useApi } from "@/lib/client";
-import { KIND_LABEL } from "../ui";
+import { KIND_LABEL, shortPath } from "../ui";
 
 /** A search box with a keyboard-operable result list (combobox pattern). */
 export function NodeSearch({
@@ -88,7 +88,11 @@ export function NodeSearch({
               <span className="truncate font-mono text-[13px]">{node.name}</span>
               <span className="shrink-0 text-[11px] text-muted">{KIND_LABEL[node.kind]}</span>
             </span>
-            {node.path && <span className="block truncate text-[11px] text-muted">{node.path}</span>}
+            {node.path && (
+              <span className="block truncate text-[11px] text-muted" title={node.path}>
+                {shortPath(node.path)}
+              </span>
+            )}
           </li>
         ))}
       </ul>

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { EDGE_LABEL, plural, TIER_LABEL, type AffectedItem, type ImpactReport, type Tier } from "@changelens/shared";
 import type { AiExplanation, Config } from "@/lib/api-types";
 import { api, ApiError, useApi } from "@/lib/client";
-import { ErrorLine, KIND_LABEL, Prose } from "../ui";
+import { ErrorLine, KIND_LABEL, PathText, Prose, shortPath } from "../ui";
 import { Evidence } from "./Evidence";
 
 const RISK = { low: "Low", medium: "Medium", high: "High" };
@@ -36,8 +36,8 @@ function Row({
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate font-mono text-[13px]">{node?.name ?? item.nodeId}</span>
-          <span className="block truncate text-xs text-muted">
-            {node?.path ? `${node.path}:${node.line}` : node && KIND_LABEL[node.kind]}
+          <span className="block truncate text-xs text-muted" title={node?.path ? `${node.path}:${node.line}` : undefined}>
+            {node?.path ? `${shortPath(node.path)}:${node.line}` : node && KIND_LABEL[node.kind]}
           </span>
         </span>
         {report.pr && (
@@ -75,26 +75,90 @@ function Row({
   );
 }
 
-function Paths({ title, paths, empty }: { title: string; paths: string[]; empty?: string }) {
+function Paths({ title, paths, empty, copyable }: { title: string; paths: string[]; empty?: string; copyable?: boolean }) {
   const [all, setAll] = useState(false);
+  const [copied, setCopied] = useState(false);
   if (!paths.length && !empty) return null;
   const shown = all ? paths : paths.slice(0, 8);
   return (
     <section>
-      <h3 className="text-sm font-semibold">
+      <h3 className="flex items-baseline gap-2 text-sm font-semibold">
         {title} <span className="font-normal text-muted">{paths.length}</span>
+        {copyable && paths.length > 0 && (
+          <button
+            type="button"
+            className="link ml-auto text-xs font-normal"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(paths.join("\n"));
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+              } catch {
+                // Clipboard access can be refused. The list is on screen to copy by hand.
+              }
+            }}
+          >
+            {copied ? "Copied" : "Copy list"}
+          </button>
+        )}
       </h3>
       {!paths.length && <p className="mt-1 text-sm text-muted">{empty}</p>}
       <ul className="mt-1 space-y-0.5">
         {shown.map((path) => (
-          <li key={path} className="truncate font-mono text-xs" title={path}>
-            {path}
+          <li key={path} className="font-mono text-xs">
+            <PathText path={path} />
           </li>
         ))}
       </ul>
       {paths.length > shown.length && (
         <button type="button" className="link mt-1 text-xs" onClick={() => setAll(true)}>
           Show all {paths.length}
+        </button>
+      )}
+    </section>
+  );
+}
+
+/** Long groups start short, so the list ends where the tests and the caveats begin. */
+const GROUP_LIMIT = 8;
+
+function TierGroup({
+  tier,
+  group,
+  report,
+  selected,
+  onSelect,
+}: {
+  tier: Tier;
+  group: AffectedItem[];
+  report: ImpactReport;
+  selected: string | null;
+  onSelect: (nodeId: string | null) => void;
+}) {
+  const [all, setAll] = useState(false);
+  // An item picked in the graph is never left hidden.
+  const pickedBelow = group.findIndex((i) => i.nodeId === selected) >= GROUP_LIMIT;
+  const shown = all || pickedBelow ? group : group.slice(0, GROUP_LIMIT);
+  return (
+    <section aria-label={TIER_LABEL[tier]}>
+      <h3 className="flex items-center gap-2 text-sm font-semibold">
+        <span aria-hidden="true" className={`tier-${tier} inline-block size-3 rounded-[3px]`} />
+        {TIER_LABEL[tier]} <span className="font-normal text-muted">{group.length}</span>
+      </h3>
+      <ul className="mt-1">
+        {shown.map((item) => (
+          <Row
+            key={item.nodeId}
+            item={item}
+            report={report}
+            open={selected === item.nodeId}
+            onToggle={() => onSelect(selected === item.nodeId ? null : item.nodeId)}
+          />
+        ))}
+      </ul>
+      {group.length > shown.length && (
+        <button type="button" className="link mt-1 text-xs" onClick={() => setAll(true)}>
+          Show {group.length - shown.length} more
         </button>
       )}
     </section>
@@ -230,31 +294,20 @@ export function ReportView({
         </label>
       )}
 
+      {/* What to run is the first thing anyone does with this, so it comes before the long list. */}
+      <Paths
+        title="Tests to run"
+        paths={report.testsToRun}
+        empty={report.affected.length ? "No test reaches this change." : undefined}
+        copyable
+      />
+
       {(["must_update", "likely", "check"] as Tier[]).map((tier) => {
         const group = items.filter((i) => i.tier === tier);
         if (!group.length) return null;
-        return (
-          <section key={tier} aria-label={TIER_LABEL[tier]}>
-            <h3 className={`flex items-center gap-2 text-sm font-semibold`}>
-              <span aria-hidden="true" className={`tier-${tier} inline-block size-3 rounded-[3px]`} />
-              {TIER_LABEL[tier]} <span className="font-normal text-muted">{group.length}</span>
-            </h3>
-            <ul className="mt-1">
-              {group.map((item) => (
-                <Row
-                  key={item.nodeId}
-                  item={item}
-                  report={report}
-                  open={selected === item.nodeId}
-                  onToggle={() => onSelect(selected === item.nodeId ? null : item.nodeId)}
-                />
-              ))}
-            </ul>
-          </section>
-        );
+        return <TierGroup key={`${reportId}:${tier}`} tier={tier} group={group} report={report} selected={selected} onSelect={onSelect} />;
       })}
 
-      <Paths title="Tests to run" paths={report.testsToRun} empty={report.affected.length ? "No test reaches this change." : undefined} />
       <Paths title="No tests cover" paths={report.noTestsCover} />
 
       <section>

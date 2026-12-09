@@ -2,7 +2,7 @@ import { lstat, readdir, readFile, realpath } from "node:fs/promises";
 import { join, sep } from "node:path";
 import { isSafeSubfolder, LIMITS } from "@changelens/shared";
 
-export type Language = "ts" | "js" | "py";
+export type Language = "ts" | "js" | "py" | "java";
 
 export interface SourceFile {
   path: string;
@@ -13,7 +13,7 @@ export interface SourceFile {
 
 export interface ScanResult {
   sources: SourceFile[];
-  /** package.json, tsconfig, requirements.txt, pyproject.toml, schema.prisma - read as text only. */
+  /** package.json, tsconfig, requirements.txt, pyproject.toml, pom.xml, build.gradle, schema.prisma - read as text only. */
   manifests: Map<string, string>;
   skipped: Map<string, number>;
   unsupported: Map<string, number>;
@@ -39,19 +39,21 @@ const LANGUAGES: Record<string, Language> = {
   ts: "ts", tsx: "ts", mts: "ts", cts: "ts",
   js: "js", jsx: "js", mjs: "js", cjs: "js",
   py: "py",
+  java: "java",
 };
 
 const UNSUPPORTED = new Set([
-  "go", "rs", "java", "kt", "rb", "php", "c", "cc", "cpp", "h", "hpp", "cs", "swift", "scala",
+  "go", "rs", "kt", "rb", "php", "c", "cc", "cpp", "h", "hpp", "cs", "swift", "scala",
   "vue", "svelte", "dart", "ex", "exs", "clj", "lua", "sh", "sql",
 ]);
 
-const MANIFEST = /(^|\/)(package\.json|tsconfig[^/]*\.json|jsconfig\.json|pyproject\.toml|requirements[^/]*\.txt|[^/]+\.prisma)$/;
+const MANIFEST = /(^|\/)(package\.json|tsconfig[^/]*\.json|jsconfig\.json|pyproject\.toml|requirements[^/]*\.txt|pom\.xml|build\.gradle(\.kts)?|[^/]+\.prisma)$/;
 
 const TEST_PATH = [
   /(^|\/)(__tests__|tests?|spec)\//,
   /\.(test|spec)\.[cm]?[jt]sx?$/,
   /(^|\/)(test_[^/]+|[^/]+_test|conftest)\.py$/,
+  /(^|\/)[^/]+(Test|Tests|IT|TestCase)\.java$/,
 ];
 
 /** Whether scanning reads inside this file. For the others only the name matters. */

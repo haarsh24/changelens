@@ -9,6 +9,7 @@ const EXAMPLES = [
   { label: "Sample shop", url: "sample", note: "bundled" },
   { label: "sindresorhus/ky", url: "sindresorhus/ky", note: "TypeScript" },
   { label: "pallets/click", url: "pallets/click", note: "Python" },
+  { label: "spring-petclinic", url: "spring-projects/spring-petclinic", note: "Java" },
 ];
 
 export function useAnalyse() {

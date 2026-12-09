@@ -9,7 +9,7 @@ import {
   upsertRepo,
 } from "@changelens/db";
 import { isSafeRef, isSafeSubfolder, parseGitHubUrl, SAMPLE_REPO } from "@changelens/shared";
-import { getRepoInfo, installationToken } from "@changelens/worker/github";
+import { getRepoInfo, installationToken, publicRepoStatus } from "@changelens/worker/github";
 import { canView } from "./access";
 import { startAnalysis, startPullRequest } from "./dispatch";
 import { HttpError } from "./http";
@@ -68,6 +68,10 @@ export async function addRepository(
     await updateRepo(repo.id, { isPrivate: false });
     repo = { ...repo, isPrivate: false };
   }
+
+  // A repository this machine has never seen, and that GitHub will not show: say so here, beside the input.
+  // Left to the analysis it would fail, be marked private, and the visitor could not even open the failure.
+  if (!repo && (await publicRepoStatus(target.owner, target.repo)) === "missing") throw new HttpError(404, MISSING);
 
   repo ??= await upsertRepo({ owner: target.owner, name: target.repo });
   if (viewer) await linkUserRepo(viewer.user.id, repo.id);

@@ -3,6 +3,7 @@ import type { AnalysisResult, Progress, Stats } from "@changelens/shared";
 import { fileId, GraphBuilder, hash } from "./builder";
 import { readCoChanges } from "./cochange";
 import type { Context } from "./context";
+import { analyzeJava } from "./java/index";
 import { readVersions } from "./manifests";
 import { analyzePython } from "./py/index";
 import { linkClientCalls } from "./routes";
@@ -47,15 +48,18 @@ export async function analyzeDirectory(root: string, options: AnalyzeOptions = {
       name: posix.basename(source.path),
       path: source.path,
       line: 1,
-      bodyHash: source.language === "py" ? undefined : hash(""),
+      // Python and Java fill this in once they have read the file.
+      bodyHash: source.language === "py" || source.language === "java" ? undefined : hash(""),
     });
   }
 
-  const scripts = scan.sources.filter((s) => s.language !== "py");
+  const scripts = scan.sources.filter((s) => s.language === "ts" || s.language === "js");
   const python = scan.sources.filter((s) => s.language === "py");
+  const java = scan.sources.filter((s) => s.language === "java");
   await analyzeTypeScript(ctx, scripts, scan.manifests, tick);
   report({ stage: "parsing", filesFound: scan.sources.length, filesParsed: scripts.length });
   await analyzePython(ctx, python, tick);
+  await analyzeJava(ctx, java, tick);
 
   report({ stage: "linking", filesFound: scan.sources.length, filesParsed: scan.sources.length });
   await tick();
@@ -67,6 +71,7 @@ export async function analyzeDirectory(root: string, options: AnalyzeOptions = {
   if (scan.sources.some((s) => s.language === "ts")) languages.push("TypeScript");
   if (scan.sources.some((s) => s.language === "js")) languages.push("JavaScript");
   if (python.length) languages.push("Python");
+  if (java.length) languages.push("Java");
 
   const stats: Stats = {
     files: scan.sources.length,

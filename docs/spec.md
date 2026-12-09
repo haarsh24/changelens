@@ -36,7 +36,7 @@ Read this whole brief before writing code. Work in the phases in section 13.
 - Add a repo by public GitHub URL, no sign-in needed.
 - Private repos through GitHub sign-in with a GitHub App (read-only).
 - Signed-in users keep a list of many repos. Each repo is analysed on its own.
-- Languages: TypeScript, JavaScript, Python. Other files are listed as "not analysed".
+- Languages: TypeScript, JavaScript, Python, Java. Other files are listed as "not analysed".
 - Frameworks for cross-layer links: Next.js, Express, FastAPI, Flask (routes); Prisma, SQLAlchemy (data models); `fetch` and `axios` (client calls).
 - Three ways to ask: pick something in the code, paste a pull request URL, or describe the change in plain English.
 - Export a report as Markdown; share it by link.

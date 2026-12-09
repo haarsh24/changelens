@@ -29,6 +29,27 @@ async function openSample(page: Page) {
   await expect(page.getByRole("heading", { name: "Riskiest to change" })).toBeVisible();
 }
 
+test("every page credits the maker, and the link opens their site safely", async ({ page }) => {
+  for (const path of ["/", "/privacy"]) {
+    await page.goto(path);
+    const footer = page.getByRole("contentinfo");
+    await expect(footer).toHaveText("Made with precision by Harsh");
+    const link = footer.getByRole("link", { name: "Harsh", exact: true });
+    await expect(link).toHaveAttribute("href", "https://kumarharsh.in/");
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", /noopener/);
+    // Just the credit: the privacy page is linked from the header and the homepage, not from here.
+    await expect(footer.getByRole("link")).toHaveCount(1);
+    // Centred: the text sits in the middle of the page, not against an edge.
+    const box = (await footer.locator("p").boundingBox())!;
+    expect(Math.abs(box.x + box.width / 2 - page.viewportSize()!.width / 2)).toBeLessThan(4);
+  }
+  // The workspace fills the screen exactly: the footer must not push it into a second scroll.
+  await openSample(page);
+  await expect(page.getByRole("contentinfo")).toBeInViewport();
+  await noSidewaysScroll(page);
+});
+
 test("the homepage explains itself on the first screen", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/");
@@ -157,6 +178,14 @@ test("bad input is refused with a reason", async ({ page }) => {
 
   const forged = await page.request.post("/api/repos", { data: { url: "sample" }, headers: { Origin: "https://evil.example" } });
   expect(forged.status()).toBe(403);
+});
+
+test("a repository that does not exist is reported beside the input, not after a failed analysis", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("GitHub repository or pull request link").first().fill("github.com/acme/typo-in-the-name");
+  await page.getByRole("button", { name: "Analyse" }).first().click();
+  await expect(page.getByRole("alert").filter({ hasText: "Repository not found" })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
 });
 
 test("nothing scrolls sideways on a phone, and the list comes first", async ({ page }) => {

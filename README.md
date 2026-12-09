@@ -2,7 +2,9 @@
 
 Pick something you plan to change. See what else breaks, and why, with a file and line for every claim.
 
-Works on TypeScript, JavaScript and Python repositories on GitHub.
+Works on TypeScript, JavaScript, Python and Java repositories on GitHub.
+
+**Your data stays in your system.** ChangeLens is software you run, not a service you send code to. It keeps its map of a repository in a database on your own computer, answers only your computer, and may contact nothing but GitHub. There is a [Privacy page](http://localhost:3000/privacy) that shows this live, and one button to erase everything. The design is in [docs/data-boundary.md](docs/data-boundary.md).
 
 ## Run it
 
@@ -16,7 +18,13 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000 and choose **Sample shop**, or paste a public repository or pull request link.
+Open http://localhost:3000 and choose **Sample shop**, or paste a public repository or pull request link. The server answers this computer only; other computers on your network cannot reach it.
+
+`npm run dev` is for working on ChangeLens. To just use it, `npm start` builds once and then runs the faster production version.
+
+```bash
+npm start
+```
 
 ## What it does
 
@@ -64,6 +72,17 @@ npm run demo
 
 Everything is optional for local use. See [.env.example](.env.example).
 
+## Privacy
+
+| | |
+|---|---|
+| **Stored** | Names, paths, line numbers and links, in the `.data` folder on this computer. No source code. |
+| **Reachable by** | This computer only. To let others in, set `HOST` and `ACCESS_PASSWORD`; without a password such a server answers nothing. |
+| **Contacts** | `github.com` and its download hosts, to read what you add. The AI service only if you set `ANTHROPIC_API_KEY`. Anything else is refused and counted. |
+| **Erase** | **Privacy → Erase everything** deletes all repositories, analyses, reports and sign-ins. |
+
+The **Privacy** page lists every host the server has actually contacted. What this does not protect against is written down in [docs/data-boundary.md](docs/data-boundary.md).
+
 ## Private repositories (GitHub App)
 
 1. GitHub → Settings → Developer settings → GitHub Apps → **New GitHub App**.
@@ -76,9 +95,9 @@ Everything is optional for local use. See [.env.example](.env.example).
 
 AI stays off for a private repository until its owner turns it on under **My repos**.
 
-## Deploy free on Vercel
+## Run a private instance on Vercel (free)
 
-Uses Vercel's Hobby plan and a free Neon Postgres database. No worker or server to run.
+For a team that wants one shared, password-protected copy. It uses your own Vercel account and your own free Neon database, so the data lives in accounts you control. It is not a service for other people's code. Vercel's Hobby plan has no worker, so the web app does the analysis itself.
 
 1. Push this folder to a GitHub repository:
 
@@ -105,8 +124,12 @@ git push -u origin main
 ```
 
 2. In Vercel: **Add New → Project**, import the repository, and set **Root Directory** to `apps/web`. Deploy.
-3. That first build stops with "No database". Add one: [vercel.com/marketplace/neon](https://vercel.com/marketplace/neon) → **Install** → pick the **Free** plan (switch Auth off, it is not used) → connect it to your project. Leave **Custom Prefix** empty.
-4. **Redeploy**. The build creates the tables and the sample.
+3. That first build stops and lists what is missing. Add both:
+   - **A database**: [vercel.com/marketplace/neon](https://vercel.com/marketplace/neon) → **Install** → pick the **Free** plan (switch Auth off, it is not used) → connect it to your project. Leave **Custom Prefix** empty.
+   - **A password**: Settings → Environment Variables → add `ACCESS_PASSWORD`. Without it a server that is on the internet answers nothing.
+4. **Redeploy**. The build creates the tables and the sample. Opening the site asks for the password.
+
+Vercel's own **Vercel Authentication** (Settings → Deployment Protection) is a second lock in front of this one. Leave it on if everyone who needs access has a Vercel account.
 
 Optional settings (Project → Settings → Environment Variables), all free:
 
@@ -132,9 +155,11 @@ The free plans have monthly allowances (4 CPU-hours on Vercel, 1 GB of database 
 
 ## Security
 
+- The server answers this computer only unless you set `HOST` and `ACCESS_PASSWORD`. It also refuses requests whose `Host` is not a name for this computer, so a web page on another site cannot reach it.
+- Outbound requests are limited in code to GitHub (and the AI service, if switched on); the browser may only talk to the app itself.
 - Code from an analysed repository is never run, installed or imported.
 - Only `github.com` links are accepted. Symlinks are never followed or created; submodules, hooks and LFS are off.
-- The database holds names, paths, line numbers, links and hashes, not source code. Snippets are fetched when shown, with secrets blanked.
+- The database holds names, paths, line numbers, links and hashes, not source code. Snippets are fetched when shown, with secrets blanked. The embedded database listens on this computer only, with a random password in an owner-only file.
 - Every request for private data re-checks the viewer's access with GitHub, share links included.
 - Public analyses expire after 30 days.
 
@@ -142,6 +167,7 @@ The free plans have monthly allowances (4 CPU-hours on Vercel, 1 GB of database 
 
 - Choose a subfolder if a repository is over the size limits (see the table above).
 - Reflection, string-based lookups and callers outside the repository are not visible. Reports say so.
+- Java is read without compiling it. It follows imports, same-package types, static imports, inheritance and calls through interfaces (a call through an interface also counts as a call to the implementations that override it), and finds Spring and JAX-RS routes and JPA entities. Dependency injection by name, reflection, Lombok-generated methods and generated sources are not visible.
 - Each repository is analysed on its own.
 - If a public repository is made private later, its old map (names and paths, no code) can still be opened by anyone holding the link until it expires.
 
@@ -153,5 +179,6 @@ apps/worker        analysis jobs: git clone locally, archive download on Vercel
 packages/analyzer  the engine: parse, link, trace
 packages/db        schema, queries, job queue
 packages/shared    types and wording
+docs/data-boundary.md  where data lives and what can leave
 docs/spec.md       what this was built from
 ```

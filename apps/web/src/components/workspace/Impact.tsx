@@ -7,7 +7,7 @@ import type { AnalysisInfo, Candidate, Config, NodeDetails } from "@/lib/api-typ
 import { api, ApiError, useApi } from "@/lib/client";
 import { ImpactGraph } from "../report/ImpactGraph";
 import { ReportView } from "../report/ReportView";
-import { ErrorLine, KIND_LABEL, Loading, Message } from "../ui";
+import { ErrorLine, KIND_LABEL, Loading, Message, shortPath } from "../ui";
 import { NodeSearch } from "./NodeSearch";
 
 type Result = { reportId: string; report: ImpactReport };
@@ -200,9 +200,9 @@ export function Impact({
           {node && (
             <div className="card p-3">
               <p className="break-all font-mono text-[13px] font-medium">{node.name}</p>
-              <p className="break-all text-xs text-muted">
+              <p className="break-all text-xs text-muted" title={node.path ? `${node.path}:${node.line}` : undefined}>
                 {KIND_LABEL[node.kind]}
-                {node.path ? ` · ${node.path}:${node.line}` : ""}
+                {node.path ? ` · ${shortPath(node.path)}:${node.line}` : ""}
               </p>
               <fieldset className="mt-3 space-y-1.5">
                 <legend className="sr-only">Kind of change</legend>
@@ -226,7 +226,8 @@ export function Impact({
       {/* On small screens the written report comes before the picture. */}
       <div className="min-w-0 p-4 lg:order-3 lg:overflow-y-auto lg:border-l" aria-live="polite">
         {failure && <ErrorLine>{failure}</ErrorLine>}
-        {question && !current && !failure && <Loading label="Tracing the change" />}
+        {/* From the click until the answer arrives: the details load first, then the question is asked. */}
+        {nodeId && !current && !failure && <Loading label="Tracing the change" />}
         {result && <ReportView reportId={result.reportId} report={result.report} ai={null} selected={selected} onSelect={setSelected} />}
       </div>
 

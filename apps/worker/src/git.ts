@@ -7,7 +7,7 @@ import { lstat, mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { isSafeRef, isSafeSubfolder, LIMITS } from "@changelens/shared";
+import { egressAllowed, EgressBlocked, isSafeRef, isSafeSubfolder, LIMITS, noteEgress } from "@changelens/shared";
 import { NOT_FOUND, UserError } from "./errors";
 
 const run = promisify(execFile);
@@ -25,7 +25,24 @@ export const githubRemote = (owner: string, repo: string, token?: string): Remot
   token,
 });
 
+/**
+ * `git` is its own program, so the fetch guard cannot see it. The commands that talk to the
+ * remote are checked against the same allow-list and counted here instead.
+ */
+export function guardRemote(remote: Remote, args: string[]): void {
+  if (!args.includes("ls-remote") && !args.includes("fetch")) return;
+  const host = URL.parse(remote.url)?.hostname;
+  // No host means a folder on this machine, which only tests use.
+  if (!host) return;
+  if (!egressAllowed(host)) {
+    noteEgress(host, true);
+    throw new EgressBlocked(host);
+  }
+  noteEgress(host);
+}
+
 async function git(remote: Remote, args: string[], timeout = 120_000): Promise<string> {
+  guardRemote(remote, args);
   const config = [
     "-c", "core.hooksPath=/dev/null",
     "-c", "core.symlinks=false",

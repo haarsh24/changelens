@@ -42,6 +42,21 @@ export async function getRepoInfo(owner: string, repo: string, token = serverTok
   return json<{ private: boolean; default_branch: string }>(`/repos/${owner}/${repo}`, { token });
 }
 
+/**
+ * Whether a visitor with no account can see this repository. A private repository and one that does not exist
+ * look the same on purpose, so that asking cannot confirm a private repository's name. "unknown" means GitHub
+ * could not say (a request limit, no network): that never stops anyone, the analysis decides.
+ */
+export async function publicRepoStatus(owner: string, repo: string): Promise<"public" | "missing" | "unknown"> {
+  try {
+    const response = await call(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`, { token: serverToken() });
+    if (response.ok) return ((await response.json()) as { private?: boolean }).private ? "missing" : "public";
+    return response.status === 404 ? "missing" : "unknown";
+  } catch {
+    return "unknown";
+  }
+}
+
 export async function requirePublic(owner: string, repo: string) {
   const info = await getRepoInfo(owner, repo);
   if (info.private) throw new UserError("GitHub could not find that repository or pull request.");

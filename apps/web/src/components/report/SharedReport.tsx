@@ -47,7 +47,7 @@ export function SharedReport({ id }: { id: string }) {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col lg:h-dvh">
+    <div className="flex min-h-[calc(100dvh-var(--footer-h))] flex-col lg:h-[calc(100dvh-var(--footer-h))]">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-4 py-2.5">
         <Logo />
         {data && (

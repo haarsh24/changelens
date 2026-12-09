@@ -12,7 +12,7 @@ import {
   type Progress,
 } from "@changelens/shared";
 import { getDb, newId } from "./client";
-import { analyses, cochanges, edges, nodes, reports, repos, sessions, userRepos, users } from "./schema";
+import { analyses, cochanges, edges, egress, installations, nodes, reports, repos, sessions, userRepos, users } from "./schema";
 
 export type Repo = typeof repos.$inferSelect;
 export type Analysis = typeof analyses.$inferSelect;
@@ -395,4 +395,56 @@ export async function findSession(idHash: string) {
 
 export async function deleteSession(idHash: string) {
   await getDb().delete(sessions).where(eq(sessions.idHash, idHash));
+}
+
+// --- Where the data is, who has been contacted, and erasing it all -------------------------------
+
+/** Counts one contact with a host. Best effort: a missing table or a busy database never stops the work. */
+export function trackEgress(event: { host: string; blocked: boolean }): void {
+  const [requests, blocked] = event.blocked ? [0, 1] : [1, 0];
+  void getDb()
+    .insert(egress)
+    .values({ host: event.host, requests, blocked })
+    .onConflictDoUpdate({
+      target: egress.host,
+      set: { requests: sql`${egress.requests} + ${requests}`, blocked: sql`${egress.blocked} + ${blocked}`, lastAt: sql`now()` },
+    })
+    .catch(() => {});
+}
+
+export async function listEgress() {
+  return getDb().select().from(egress).orderBy(desc(egress.lastAt)).limit(50);
+}
+
+/** How much is stored, so that "what do you keep?" has a number for an answer. */
+export async function storageFacts() {
+  const db = getDb();
+  const total = async (table: typeof repos | typeof analyses | typeof nodes | typeof edges | typeof reports) =>
+    (await db.select({ n: count() }).from(table))[0].n;
+  const [size] = (await db.execute(sql`select pg_database_size(current_database())::float8 as bytes`)).rows as { bytes: number }[];
+  return {
+    bytes: Math.round(size.bytes),
+    counts: {
+      repos: await total(repos),
+      analyses: await total(analyses),
+      nodes: await total(nodes),
+      edges: await total(edges),
+      reports: await total(reports),
+    },
+  };
+}
+
+/**
+ * Deletes everything about the repositories that were added, the people who signed in and the
+ * hosts that were contacted. The bundled sample is not anyone's data, so it stays.
+ */
+export async function eraseAllData() {
+  return getDb().transaction(async (tx) => {
+    const gone = await tx.delete(repos).where(ne(repos.source, "sample")).returning({ id: repos.id });
+    // Cascades remove their analyses, nodes, edges, co-changes, reports and links to people.
+    await tx.delete(users);
+    await tx.delete(installations);
+    await tx.delete(egress);
+    return { repos: gone.length };
+  });
 }

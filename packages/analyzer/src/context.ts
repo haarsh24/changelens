@@ -16,11 +16,11 @@ export interface Context {
   clientCalls: ClientCall[];
   imports: { total: number; resolved: number };
   parseErrors: string[];
-  /** npm and PyPI versions declared in manifests. */
+  /** npm, PyPI and Maven versions declared in manifests. */
   versions: Map<string, string>;
 }
 
-export function addPackage(ctx: Context, ecosystem: "npm" | "pypi", name: string, from: string, file: string, line: number) {
+export function addPackage(ctx: Context, ecosystem: "npm" | "pypi" | "maven", name: string, from: string, file: string, line: number) {
   const id = `pkg:${ecosystem}:${name}`;
   ctx.graph.addNode({ id, kind: "package", name, path: null, line: null, version: ctx.versions.get(`${ecosystem}:${name}`) });
   ctx.graph.addEdge({ from, to: id, kind: "uses_package", file, line });

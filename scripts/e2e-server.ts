@@ -133,6 +133,7 @@ async function main() {
     ANTHROPIC_API_KEY: "e2e-not-a-real-key",
     ANTHROPIC_BASE_URL: ai.url,
     NEXT_TELEMETRY_DISABLED: "1",
+    CHANGELENS_EXPOSED: "0",
   });
   // A real token on this machine must not reach the stand-in.
   delete process.env.GITHUB_TOKEN;
@@ -147,7 +148,7 @@ async function main() {
     children.push(child);
   };
   start(["--import", "tsx", "apps/worker/src/main.ts"], root);
-  start([join(root, "node_modules/next/dist/bin/next"), "start", "-p", process.env.E2E_PORT || "3100"], join(root, "apps/web"));
+  start([join(root, "node_modules/next/dist/bin/next"), "start", "-H", "127.0.0.1", "-p", process.env.E2E_PORT || "3100"], join(root, "apps/web"));
 }
 
 main().catch((error) => {

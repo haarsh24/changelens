@@ -2,7 +2,7 @@
 
 import { plural, type Overview as OverviewData } from "@changelens/shared";
 import { useApi } from "@/lib/client";
-import { ErrorLine, KIND_LABEL, Loading, Prose } from "../ui";
+import { ErrorLine, KIND_LABEL, Loading, Prose, shortPath } from "../ui";
 
 export function Overview({
   analysisId,
@@ -51,9 +51,9 @@ export function Overview({
                 <li key={node.id} className="flex items-center gap-3 border-t py-2 first:border-t-0">
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-mono text-[13px]">{node.name}</span>
-                    <span className="block truncate text-xs text-muted">
+                    <span className="block truncate text-xs text-muted" title={node.path || undefined}>
                       {KIND_LABEL[node.kind]} · used by {plural(dependents, "file")}
-                      {node.path ? ` · ${node.path}` : ""}
+                      {node.path ? ` · ${shortPath(node.path)}` : ""}
                     </span>
                   </span>
                   <button type="button" className="btn btn-quiet shrink-0" onClick={() => onImpact(node.id)} aria-label={`What if I change ${node.name}?`}>
@@ -73,8 +73,8 @@ export function Overview({
               {cycles.slice(0, 6).map((group) => (
                 <li key={group.join()} className="border-t pt-2 first:border-t-0 first:pt-0">
                   {group.slice(0, 5).map((path) => (
-                    <button key={path} type="button" onClick={() => onShow(path)} className="block max-w-full truncate font-mono text-xs hover:underline">
-                      {path}
+                    <button key={path} type="button" onClick={() => onShow(path)} className="block max-w-full truncate font-mono text-xs hover:underline" title={path}>
+                      {shortPath(path)}
                     </button>
                   ))}
                   {group.length > 5 && <span className="text-xs text-muted">and {group.length - 5} more</span>}
@@ -90,7 +90,7 @@ export function Overview({
         <ul className="mt-2 space-y-1 text-sm">
           <li>
             {coverage.filesParsed.toLocaleString("en-US")} of {plural(coverage.filesTotal, "file")} parsed. ChangeLens reads TypeScript,
-            JavaScript and Python.
+            JavaScript, Python and Java.
           </li>
           {resolved !== null && (
             <li>

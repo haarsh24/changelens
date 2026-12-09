@@ -32,6 +32,27 @@ export const KIND_LABEL: Record<NodeKind | "folder" | "more", string> = {
   more: "grouped",
 };
 
+/**
+ * The end of a path is the part that tells files apart. Java and Kotlin put a dozen folders in front of it
+ * (`src/main/java/org/acme/shop/...`), so a line that is cut off at the end shows nothing useful.
+ */
+export function shortPath(path: string, keep = 3): string {
+  const parts = path.split("/");
+  return parts.length <= keep ? path : `…/${parts.slice(-keep).join("/")}`;
+}
+
+/** A path whose file name is always readable: when the line is too short, the folders give way, never the name. */
+export function PathText({ path }: { path: string }) {
+  const short = shortPath(path);
+  const cut = short.lastIndexOf("/") + 1;
+  return (
+    <span className="flex min-w-0" title={path}>
+      <span className="min-w-0 truncate">{short.slice(0, cut)}</span>
+      <span className="shrink-0">{short.slice(cut)}</span>
+    </span>
+  );
+}
+
 export const TIER_TAG: Record<Tier | "changed", string> = {
   changed: "Changed",
   must_update: "Must update",

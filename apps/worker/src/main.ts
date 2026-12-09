@@ -5,16 +5,20 @@ import {
   failInterrupted,
   getQueue,
   QUEUES,
+  trackEgress,
   type AnalyzeJob,
   type PullRequestJob,
 } from "@changelens/db";
 import { migrateDb } from "@changelens/db/migrate";
+import { installEgressGuard } from "@changelens/shared";
 import { gitSource } from "./git-source";
 import { processAnalysis, processPullRequest } from "./jobs";
 import { analyzeInSandbox } from "./sandbox";
 import { seedSample } from "./seed";
 
 async function main() {
+  // From here on, the only hosts this process can reach are GitHub (and AI, if switched on).
+  installEgressGuard(trackEgress);
   await migrateDb();
   await failInterrupted();
   await seedSample(analyzeInSandbox);
